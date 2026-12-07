@@ -1,15 +1,15 @@
 import AppIntents
 import SwiftUI
 
-enum Ink: String, AppEnum {
+public enum Ink: String, AppEnum {
     case chalk
     case fog
     case ember
     case moss
     case sea
 
-    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Цвет")
-    static var caseDisplayRepresentations: [Ink: DisplayRepresentation] = [
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Цвет")
+    public static var caseDisplayRepresentations: [Ink: DisplayRepresentation] = [
         .chalk: "Мел",
         .fog: "Туман",
         .ember: "Уголь",
@@ -17,7 +17,7 @@ enum Ink: String, AppEnum {
         .sea: "Море",
     ]
 
-    var background: Color {
+    public var background: Color {
         switch self {
         case .chalk: Color(red: 0.07, green: 0.07, blue: 0.08)
         case .fog: Color(red: 0.11, green: 0.12, blue: 0.15)
@@ -27,7 +27,7 @@ enum Ink: String, AppEnum {
         }
     }
 
-    var foreground: Color {
+    public var foreground: Color {
         switch self {
         case .chalk: Color(red: 0.96, green: 0.95, blue: 0.92)
         case .fog: Color(red: 0.79, green: 0.82, blue: 0.86)
@@ -38,37 +38,37 @@ enum Ink: String, AppEnum {
     }
 }
 
-enum ClockLook: String, AppEnum {
+public enum ClockLook: String, AppEnum {
     case giant
     case line
     case thin
 
-    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Лицо")
-    static var caseDisplayRepresentations: [ClockLook: DisplayRepresentation] = [
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Лицо")
+    public static var caseDisplayRepresentations: [ClockLook: DisplayRepresentation] = [
         .giant: "Крупные",
         .line: "Строка",
         .thin: "Тонкие",
     ]
 }
 
-enum BatteryLook: String, AppEnum {
+public enum BatteryLook: String, AppEnum {
     case ring
     case digits
 
-    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Вид")
-    static var caseDisplayRepresentations: [BatteryLook: DisplayRepresentation] = [
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Вид")
+    public static var caseDisplayRepresentations: [BatteryLook: DisplayRepresentation] = [
         .ring: "Кольцо",
         .digits: "Цифры",
     ]
 }
 
-enum PhotoSlotChoice: Int, AppEnum {
+public enum PhotoSlotChoice: Int, AppEnum {
     case one = 1
     case two = 2
     case three = 3
 
-    static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Слот")
-    static var caseDisplayRepresentations: [PhotoSlotChoice: DisplayRepresentation] = [
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Слот")
+    public static var caseDisplayRepresentations: [PhotoSlotChoice: DisplayRepresentation] = [
         .one: "Фото 1",
         .two: "Фото 2",
         .three: "Фото 3",

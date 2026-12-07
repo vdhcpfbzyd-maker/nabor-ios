@@ -1,64 +1,80 @@
 import AppIntents
 
-struct ClockIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Часы"
-    static var description = IntentDescription("Крупные, строка или тонкие.")
+public struct ClockIntent: WidgetConfigurationIntent {
+    public static var title: LocalizedStringResource = "Часы"
+    public static var description = IntentDescription("Крупные, строка или тонкие.")
 
-    @Parameter(title: "Лицо", default: .giant) var look: ClockLook
-    @Parameter(title: "Цвет", default: .chalk) var ink: Ink
+    @Parameter(title: "Лицо", default: .giant) public var look: ClockLook
+    @Parameter(title: "Цвет", default: .chalk) public var ink: Ink
+
+    public init() {}
 }
 
-struct DayIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Дата"
-    static var description = IntentDescription("Число и день недели.")
+public struct DayIntent: WidgetConfigurationIntent {
+    public static var title: LocalizedStringResource = "Дата"
+    public static var description = IntentDescription("Число и день недели.")
 
-    @Parameter(title: "Цвет", default: .chalk) var ink: Ink
+    @Parameter(title: "Цвет", default: .chalk) public var ink: Ink
+
+    public init() {}
 }
 
-struct MonthIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Месяц"
-    static var description = IntentDescription("Сетка текущего месяца.")
+public struct MonthIntent: WidgetConfigurationIntent {
+    public static var title: LocalizedStringResource = "Месяц"
+    public static var description = IntentDescription("Сетка текущего месяца.")
 
-    @Parameter(title: "Цвет", default: .fog) var ink: Ink
+    @Parameter(title: "Цвет", default: .fog) public var ink: Ink
+
+    public init() {}
 }
 
-struct WeatherIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Погода"
-    static var description = IntentDescription("Город и температура.")
+public struct WeatherIntent: WidgetConfigurationIntent {
+    public static var title: LocalizedStringResource = "Погода"
+    public static var description = IntentDescription("Город и температура.")
 
-    @Parameter(title: "Город", default: "Москва") var city: String
-    @Parameter(title: "Цвет", default: .sea) var ink: Ink
+    @Parameter(title: "Город", default: "Москва") public var city: String
+    @Parameter(title: "Цвет", default: .sea) public var ink: Ink
+
+    public init() {}
 }
 
-struct BatteryIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Заряд"
-    static var description = IntentDescription("Кольцо или цифры. Обновляется ступеньками.")
+public struct BatteryIntent: WidgetConfigurationIntent {
+    public static var title: LocalizedStringResource = "Заряд"
+    public static var description = IntentDescription("Кольцо или цифры. Обновляется ступеньками.")
 
-    @Parameter(title: "Вид", default: .ring) var look: BatteryLook
-    @Parameter(title: "Цвет", default: .moss) var ink: Ink
+    @Parameter(title: "Вид", default: .ring) public var look: BatteryLook
+    @Parameter(title: "Цвет", default: .moss) public var ink: Ink
+
+    public init() {}
 }
 
-struct CountdownIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Отсчёт"
-    static var description = IntentDescription("Сколько осталось до даты.")
+public struct CountdownIntent: WidgetConfigurationIntent {
+    public static var title: LocalizedStringResource = "Отсчёт"
+    public static var description = IntentDescription("Сколько осталось до даты.")
 
-    @Parameter(title: "Название", default: "До даты") var titleText: String
-    @Parameter(title: "Дата") var when: Date?
-    @Parameter(title: "Цвет", default: .ember) var ink: Ink
+    @Parameter(title: "Название", default: "До даты") public var titleText: String
+    @Parameter(title: "Дата") public var when: Date?
+    @Parameter(title: "Цвет", default: .ember) public var ink: Ink
+
+    public init() {}
 }
 
-struct NoteIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Заметка"
-    static var description = IntentDescription("Свой текст на экране.")
+public struct NoteIntent: WidgetConfigurationIntent {
+    public static var title: LocalizedStringResource = "Заметка"
+    public static var description = IntentDescription("Свой текст на экране.")
 
-    @Parameter(title: "Текст", default: "Напиши своё") var text: String
-    @Parameter(title: "Цвет", default: .fog) var ink: Ink
+    @Parameter(title: "Текст", default: "Напиши своё") public var text: String
+    @Parameter(title: "Цвет", default: .fog) public var ink: Ink
+
+    public init() {}
 }
 
-struct PhotoIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Фото"
-    static var description = IntentDescription("Один из трёх слотов, выбранных в приложении.")
+public struct PhotoIntent: WidgetConfigurationIntent {
+    public static var title: LocalizedStringResource = "Фото"
+    public static var description = IntentDescription("Один из трёх слотов, выбранных в приложении.")
 
-    @Parameter(title: "Слот", default: .one) var slot: PhotoSlotChoice
-    @Parameter(title: "Цвет", default: .chalk) var ink: Ink
+    @Parameter(title: "Слот", default: .one) public var slot: PhotoSlotChoice
+    @Parameter(title: "Цвет", default: .chalk) public var ink: Ink
+
+    public init() {}
 }
