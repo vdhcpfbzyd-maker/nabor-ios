@@ -19,7 +19,7 @@ private struct KitClockEntry: TimelineEntry {
     let date: Date
 }
 
-private struct KitClockProvider: TimelineProvider {
+private struct KitClockProvider: WidgetKit.TimelineProvider {
     func placeholder(in context: Context) -> KitClockEntry { KitClockEntry(date: .now) }
 
     func getSnapshot(in context: Context, completion: @escaping (KitClockEntry) -> Void) {
@@ -60,7 +60,7 @@ struct KitAnalogWidget: Widget {
 
 private struct KitDateEntry: TimelineEntry { let date: Date }
 
-private struct KitDateProvider: TimelineProvider {
+private struct KitDateProvider: WidgetKit.TimelineProvider {
     func placeholder(in context: Context) -> KitDateEntry { KitDateEntry(date: .now) }
 
     func getSnapshot(in context: Context, completion: @escaping (KitDateEntry) -> Void) {
@@ -113,7 +113,7 @@ private struct KitWeatherEntry: TimelineEntry {
     let snap: WeatherSnapshot
 }
 
-private struct KitWeatherProvider: TimelineProvider {
+private struct KitWeatherProvider: WidgetKit.TimelineProvider {
     func placeholder(in context: Context) -> KitWeatherEntry {
         KitWeatherEntry(date: .now, snap: WeatherSnapshot(city: "Москва", temp: 0, low: -4, high: 1, code: 3))
     }
@@ -169,7 +169,7 @@ private struct KitBatteryEntry: TimelineEntry {
     let charging: Bool
 }
 
-private struct KitBatteryProvider: TimelineProvider {
+private struct KitBatteryProvider: WidgetKit.TimelineProvider {
     func placeholder(in context: Context) -> KitBatteryEntry {
         KitBatteryEntry(date: .now, level: 0.76, charging: false)
     }
@@ -212,7 +212,7 @@ struct KitBatteryWidget: Widget {
 
 private struct KitStaticEntry: TimelineEntry { let date: Date }
 
-private struct KitStaticProvider: TimelineProvider {
+private struct KitStaticProvider: WidgetKit.TimelineProvider {
     func placeholder(in context: Context) -> KitStaticEntry { KitStaticEntry(date: .now) }
 
     func getSnapshot(in context: Context, completion: @escaping (KitStaticEntry) -> Void) {
