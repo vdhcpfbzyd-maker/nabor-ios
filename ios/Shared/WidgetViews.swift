@@ -17,8 +17,13 @@ struct ClockProvider: AppIntentTimelineProvider {
         ClockEntry(date: .now, look: configuration.look, ink: configuration.ink)
     }
     func timeline(for configuration: ClockIntent, in context: Context) async -> Timeline<ClockEntry> {
-        let entry = ClockEntry(date: .now, look: configuration.look, ink: configuration.ink)
-        return Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(30 * 60)))
+        let cal = Calendar.current
+        let start = cal.dateInterval(of: .minute, for: .now)?.start ?? .now
+        let entries = (0..<90).compactMap { offset -> ClockEntry? in
+            guard let date = cal.date(byAdding: .minute, value: offset, to: start) else { return nil }
+            return ClockEntry(date: date, look: configuration.look, ink: configuration.ink)
+        }
+        return Timeline(entries: entries, policy: .atEnd)
     }
 }
 
@@ -42,18 +47,33 @@ struct ClockFaceView: View {
         let size: CGFloat = family == .systemSmall ? 34 : (family == .systemMedium ? 56 : 86)
         let weight: Font.Weight = entry.look == .thin ? .ultraLight : .semibold
         VStack(alignment: .leading, spacing: 4) {
-            Text(entry.date, style: .time)
+            Text(Self.clockText(entry.date))
                 .font(.system(size: size, weight: weight, design: .rounded))
+                .monospacedDigit()
                 .minimumScaleFactor(0.4)
                 .lineLimit(1)
             if entry.look == .line {
-                Text(entry.date, style: .date)
+                Text(Self.dayText(entry.date))
                     .font(.system(size: family == .systemSmall ? 12 : 16, weight: .medium))
                     .lineLimit(1)
             }
         }
         .foregroundStyle(entry.ink.foreground)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private static func clockText(_ date: Date) -> String {
+        date.formatted(
+            Date.FormatStyle(date: .omitted, time: .shortened)
+                .locale(Locale(identifier: "ru_RU"))
+        )
+    }
+
+    private static func dayText(_ date: Date) -> String {
+        date.formatted(
+            Date.FormatStyle(date: .abbreviated, time: .omitted)
+                .locale(Locale(identifier: "ru_RU"))
+        )
     }
 }
 
@@ -350,8 +370,15 @@ struct CountdownProvider: AppIntentTimelineProvider {
         CountdownEntry(date: .now, titleText: configuration.titleText, when: configuration.when, ink: configuration.ink)
     }
     func timeline(for configuration: CountdownIntent, in context: Context) async -> Timeline<CountdownEntry> {
-        let entry = CountdownEntry(date: .now, titleText: configuration.titleText, when: configuration.when, ink: configuration.ink)
-        return Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(6 * 60 * 60)))
+        let entries = (0..<36).map { hour in
+            CountdownEntry(
+                date: Date().addingTimeInterval(Double(hour) * 3600),
+                titleText: configuration.titleText,
+                when: configuration.when,
+                ink: configuration.ink
+            )
+        }
+        return Timeline(entries: entries, policy: .atEnd)
     }
 }
 
@@ -377,7 +404,7 @@ struct CountdownFaceView: View {
                 .lineLimit(2)
                 .opacity(0.75)
             if let when = entry.when {
-                Text(when, style: .relative)
+                Text(Self.remain(from: entry.date, to: when))
                     .font(.system(size: 28, weight: .light, design: .rounded))
                     .minimumScaleFactor(0.5)
                     .lineLimit(2)
@@ -388,6 +415,13 @@ struct CountdownFaceView: View {
         }
         .foregroundStyle(entry.ink.foreground)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private static func remain(from: Date, to: Date) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = Locale(identifier: "ru_RU")
+        formatter.unitsStyle = .full
+        return formatter.localizedString(for: to, relativeTo: from)
     }
 }
 
