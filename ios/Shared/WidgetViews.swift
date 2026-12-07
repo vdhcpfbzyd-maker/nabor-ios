@@ -13,17 +13,15 @@ struct ClockProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> ClockEntry {
         ClockEntry(date: .now, look: .giant, ink: .chalk)
     }
+    func recommendations() -> [AppIntentRecommendation<ClockIntent>] {
+        [AppIntentRecommendation(intent: ClockIntent(), description: "Часы")]
+    }
     func snapshot(for configuration: ClockIntent, in context: Context) async -> ClockEntry {
         ClockEntry(date: .now, look: configuration.look, ink: configuration.ink)
     }
     func timeline(for configuration: ClockIntent, in context: Context) async -> Timeline<ClockEntry> {
-        let cal = Calendar.current
-        let start = cal.dateInterval(of: .minute, for: .now)?.start ?? .now
-        let entries = (0..<90).compactMap { offset -> ClockEntry? in
-            guard let date = cal.date(byAdding: .minute, value: offset, to: start) else { return nil }
-            return ClockEntry(date: date, look: configuration.look, ink: configuration.ink)
-        }
-        return Timeline(entries: entries, policy: .atEnd)
+        let entry = ClockEntry(date: .now, look: configuration.look, ink: configuration.ink)
+        return Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(30 * 60)))
     }
 }
 
@@ -47,33 +45,21 @@ struct ClockFaceView: View {
         let size: CGFloat = family == .systemSmall ? 34 : (family == .systemMedium ? 56 : 86)
         let weight: Font.Weight = entry.look == .thin ? .ultraLight : .semibold
         VStack(alignment: .leading, spacing: 4) {
-            Text(Self.clockText(entry.date))
+            Text(entry.date, style: .time)
                 .font(.system(size: size, weight: weight, design: .rounded))
-                .monospacedDigit()
                 .minimumScaleFactor(0.4)
                 .lineLimit(1)
+                .unredacted()
             if entry.look == .line {
-                Text(Self.dayText(entry.date))
+                Text(entry.date, style: .date)
                     .font(.system(size: family == .systemSmall ? 12 : 16, weight: .medium))
                     .lineLimit(1)
+                    .unredacted()
             }
         }
         .foregroundStyle(entry.ink.foreground)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-    }
-
-    private static func clockText(_ date: Date) -> String {
-        date.formatted(
-            Date.FormatStyle(date: .omitted, time: .shortened)
-                .locale(Locale(identifier: "ru_RU"))
-        )
-    }
-
-    private static func dayText(_ date: Date) -> String {
-        date.formatted(
-            Date.FormatStyle(date: .abbreviated, time: .omitted)
-                .locale(Locale(identifier: "ru_RU"))
-        )
+        .unredacted()
     }
 }
 
@@ -84,6 +70,9 @@ struct DayEntry: TimelineEntry {
 
 struct DayProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> DayEntry { DayEntry(date: .now, ink: .chalk) }
+    func recommendations() -> [AppIntentRecommendation<DayIntent>] {
+        [AppIntentRecommendation(intent: DayIntent(), description: "Дата")]
+    }
     func snapshot(for configuration: DayIntent, in context: Context) async -> DayEntry {
         DayEntry(date: .now, ink: configuration.ink)
     }
@@ -136,6 +125,9 @@ struct MonthEntry: TimelineEntry {
 
 struct MonthProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> MonthEntry { MonthEntry(date: .now, ink: .fog) }
+    func recommendations() -> [AppIntentRecommendation<MonthIntent>] {
+        [AppIntentRecommendation(intent: MonthIntent(), description: "Месяц")]
+    }
     func snapshot(for configuration: MonthIntent, in context: Context) async -> MonthEntry {
         MonthEntry(date: .now, ink: configuration.ink)
     }
@@ -223,6 +215,9 @@ struct WeatherProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> WeatherEntry {
         WeatherEntry(date: .now, ink: .sea, snapshot: WeatherSnapshot(city: "Москва", temp: 0, low: -3, high: 2, code: 3))
     }
+    func recommendations() -> [AppIntentRecommendation<WeatherIntent>] {
+        [AppIntentRecommendation(intent: WeatherIntent(), description: "Погода")]
+    }
     func snapshot(for configuration: WeatherIntent, in context: Context) async -> WeatherEntry {
         let snap = context.isPreview ? placeholder(in: context).snapshot : await WeatherClient.load(city: configuration.city)
         return WeatherEntry(date: .now, ink: configuration.ink, snapshot: snap)
@@ -289,6 +284,9 @@ struct BatteryEntry: TimelineEntry {
 struct BatteryProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> BatteryEntry {
         BatteryEntry(date: .now, look: .ring, ink: .moss, percent: 76)
+    }
+    func recommendations() -> [AppIntentRecommendation<BatteryIntent>] {
+        [AppIntentRecommendation(intent: BatteryIntent(), description: "Заряд")]
     }
     func snapshot(for configuration: BatteryIntent, in context: Context) async -> BatteryEntry {
         let percent = await readPercent()
@@ -366,19 +364,15 @@ struct CountdownProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> CountdownEntry {
         CountdownEntry(date: .now, titleText: "До даты", when: Date().addingTimeInterval(86400 * 12), ink: .ember)
     }
+    func recommendations() -> [AppIntentRecommendation<CountdownIntent>] {
+        [AppIntentRecommendation(intent: CountdownIntent(), description: "Отсчёт")]
+    }
     func snapshot(for configuration: CountdownIntent, in context: Context) async -> CountdownEntry {
         CountdownEntry(date: .now, titleText: configuration.titleText, when: configuration.when, ink: configuration.ink)
     }
     func timeline(for configuration: CountdownIntent, in context: Context) async -> Timeline<CountdownEntry> {
-        let entries = (0..<36).map { hour in
-            CountdownEntry(
-                date: Date().addingTimeInterval(Double(hour) * 3600),
-                titleText: configuration.titleText,
-                when: configuration.when,
-                ink: configuration.ink
-            )
-        }
-        return Timeline(entries: entries, policy: .atEnd)
+        let entry = CountdownEntry(date: .now, titleText: configuration.titleText, when: configuration.when, ink: configuration.ink)
+        return Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(6 * 60 * 60)))
     }
 }
 
@@ -404,10 +398,11 @@ struct CountdownFaceView: View {
                 .lineLimit(2)
                 .opacity(0.75)
             if let when = entry.when {
-                Text(Self.remain(from: entry.date, to: when))
+                Text(when, style: .relative)
                     .font(.system(size: 28, weight: .light, design: .rounded))
                     .minimumScaleFactor(0.5)
                     .lineLimit(2)
+                    .unredacted()
             } else {
                 Text("Поставь дату")
                     .font(.system(size: 22, weight: .light))
@@ -415,13 +410,7 @@ struct CountdownFaceView: View {
         }
         .foregroundStyle(entry.ink.foreground)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-    }
-
-    private static func remain(from: Date, to: Date) -> String {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "ru_RU")
-        formatter.unitsStyle = .full
-        return formatter.localizedString(for: to, relativeTo: from)
+        .unredacted()
     }
 }
 
@@ -434,6 +423,9 @@ struct NoteEntry: TimelineEntry {
 struct NoteProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> NoteEntry {
         NoteEntry(date: .now, text: "Напиши своё", ink: .fog)
+    }
+    func recommendations() -> [AppIntentRecommendation<NoteIntent>] {
+        [AppIntentRecommendation(intent: NoteIntent(), description: "Заметка")]
     }
     func snapshot(for configuration: NoteIntent, in context: Context) async -> NoteEntry {
         NoteEntry(date: .now, text: configuration.text, ink: configuration.ink)
@@ -479,6 +471,9 @@ struct PhotoEntry: TimelineEntry {
 
 struct PhotoProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> PhotoEntry { PhotoEntry(date: .now, slot: 1, ink: .chalk) }
+    func recommendations() -> [AppIntentRecommendation<PhotoIntent>] {
+        [AppIntentRecommendation(intent: PhotoIntent(), description: "Фото")]
+    }
     func snapshot(for configuration: PhotoIntent, in context: Context) async -> PhotoEntry {
         PhotoEntry(date: .now, slot: configuration.slot.rawValue, ink: configuration.ink)
     }
