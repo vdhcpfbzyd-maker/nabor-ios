@@ -4,13 +4,17 @@ import WidgetKit
 @main
 struct NaborWidgetBundle: WidgetBundle {
     var body: some Widget {
-        ClockWidget()
-        DayWidget()
-        MonthWidget()
-        WeatherWidget()
-        BatteryWidget()
-        CountdownWidget()
-        NoteWidget()
-        PhotoWidget()
+        KitClockWidget()
+        KitAnalogWidget()
+        KitCalendarWidget()
+        KitCountdownWidget()
+        KitWeatherWidget()
+        KitBatteryWidget()
+        KitNotesWidget()
+        KitQuoteWidget()
+        KitHabitWidget()
+        KitTodoWidget()
+        KitWaterWidget()
+        KitFitnessWidget()
     }
 }
