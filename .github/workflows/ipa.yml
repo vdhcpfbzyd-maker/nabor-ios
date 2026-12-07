@@ -1,0 +1,58 @@
+name: IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode
+        run: xcodebuild -version
+
+      - name: App icon
+        run: python3 ios/make_icon.py ios/Nabor/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+
+      - name: Build unsigned iOS app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/Nabor.xcodeproj \
+            -scheme Nabor \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            build
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products" -type d -name 'Nabor.app' | head -1)
+          APPEX=$(find "$RUNNER_TEMP/dd/Build/Products" -type d -name 'NaborWidget.appex' ! -path '*/Nabor.app/*' | head -1)
+          test -n "$APP"
+          test -n "$APPEX"
+          mkdir -p "$APP/PlugIns"
+          rm -rf "$APP/PlugIns/NaborWidget.appex"
+          cp -R "$APPEX" "$APP/PlugIns/NaborWidget.appex"
+          codesign --force --sign - --timestamp=none "$APP/PlugIns/NaborWidget.appex"
+          codesign --force --sign - --timestamp=none "$APP"
+          rm -rf "$RUNNER_TEMP/Payload"
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/Payload" "$GITHUB_WORKSPACE/Nabor.ipa"
+          ls -lh "$GITHUB_WORKSPACE/Nabor.ipa"
+          unzip -l "$GITHUB_WORKSPACE/Nabor.ipa" | head -40
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nabor-ipa
+          path: Nabor.ipa
+          if-no-files-found: error
