@@ -22,15 +22,17 @@ private struct KitClockEntry: TimelineEntry {
 private struct KitClockProvider: TimelineProvider {
     func placeholder(in context: Context) -> KitClockEntry { KitClockEntry(date: .now) }
 
-    func snapshot(in context: Context) async -> KitClockEntry { KitClockEntry(date: .now) }
+    func getSnapshot(in context: Context, completion: @escaping (KitClockEntry) -> Void) {
+        completion(KitClockEntry(date: .now))
+    }
 
-    func timeline(in context: Context) async -> Timeline<KitClockEntry> {
+    func getTimeline(in context: Context, completion: @escaping (Timeline<KitClockEntry>) -> Void) {
         let start = Calendar.current.dateInterval(of: .minute, for: .now)?.start ?? .now
         let entries = (0..<60).compactMap { offset -> KitClockEntry? in
             guard let date = Calendar.current.date(byAdding: .minute, value: offset, to: start) else { return nil }
             return KitClockEntry(date: date)
         }
-        return Timeline(entries: entries, policy: .atEnd)
+        completion(Timeline(entries: entries, policy: .atEnd))
     }
 }
 
@@ -60,15 +62,19 @@ private struct KitDateEntry: TimelineEntry { let date: Date }
 
 private struct KitDateProvider: TimelineProvider {
     func placeholder(in context: Context) -> KitDateEntry { KitDateEntry(date: .now) }
-    func snapshot(in context: Context) async -> KitDateEntry { KitDateEntry(date: .now) }
-    func timeline(in context: Context) async -> Timeline<KitDateEntry> {
+
+    func getSnapshot(in context: Context, completion: @escaping (KitDateEntry) -> Void) {
+        completion(KitDateEntry(date: .now))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<KitDateEntry>) -> Void) {
         let entry = KitDateEntry(date: .now)
         let next = Calendar.current.nextDate(
             after: .now,
             matching: DateComponents(hour: 0, minute: 1),
             matchingPolicy: .nextTime
         ) ?? Date().addingTimeInterval(60 * 60 * 12)
-        return Timeline(entries: [entry], policy: .after(next))
+        completion(Timeline(entries: [entry], policy: .after(next)))
     }
 }
 
@@ -112,13 +118,18 @@ private struct KitWeatherProvider: TimelineProvider {
         KitWeatherEntry(date: .now, snap: WeatherSnapshot(city: "Москва", temp: 0, low: -4, high: 1, code: 3))
     }
 
-    func snapshot(in context: Context) async -> KitWeatherEntry {
-        KitWeatherEntry(date: .now, snap: await WeatherClient.load(city: "Москва"))
+    func getSnapshot(in context: Context, completion: @escaping (KitWeatherEntry) -> Void) {
+        Task {
+            let entry = KitWeatherEntry(date: .now, snap: await WeatherClient.load(city: "Москва"))
+            completion(entry)
+        }
     }
 
-    func timeline(in context: Context) async -> Timeline<KitWeatherEntry> {
-        let entry = KitWeatherEntry(date: .now, snap: await WeatherClient.load(city: "Москва"))
-        return Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(30 * 60)))
+    func getTimeline(in context: Context, completion: @escaping (Timeline<KitWeatherEntry>) -> Void) {
+        Task {
+            let entry = KitWeatherEntry(date: .now, snap: await WeatherClient.load(city: "Москва"))
+            completion(Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(30 * 60))))
+        }
     }
 }
 
@@ -163,11 +174,15 @@ private struct KitBatteryProvider: TimelineProvider {
         KitBatteryEntry(date: .now, level: 0.76, charging: false)
     }
 
-    func snapshot(in context: Context) async -> KitBatteryEntry { await current() }
+    func getSnapshot(in context: Context, completion: @escaping (KitBatteryEntry) -> Void) {
+        Task { completion(await current()) }
+    }
 
-    func timeline(in context: Context) async -> Timeline<KitBatteryEntry> {
-        let entry = await current()
-        return Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(20 * 60)))
+    func getTimeline(in context: Context, completion: @escaping (Timeline<KitBatteryEntry>) -> Void) {
+        Task {
+            let entry = await current()
+            completion(Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(20 * 60))))
+        }
     }
 
     private func current() async -> KitBatteryEntry {
@@ -199,9 +214,13 @@ private struct KitStaticEntry: TimelineEntry { let date: Date }
 
 private struct KitStaticProvider: TimelineProvider {
     func placeholder(in context: Context) -> KitStaticEntry { KitStaticEntry(date: .now) }
-    func snapshot(in context: Context) async -> KitStaticEntry { KitStaticEntry(date: .now) }
-    func timeline(in context: Context) async -> Timeline<KitStaticEntry> {
-        Timeline(entries: [KitStaticEntry(date: .now)], policy: .never)
+
+    func getSnapshot(in context: Context, completion: @escaping (KitStaticEntry) -> Void) {
+        completion(KitStaticEntry(date: .now))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<KitStaticEntry>) -> Void) {
+        completion(Timeline(entries: [KitStaticEntry(date: .now)], policy: .never))
     }
 }
 
